@@ -97,7 +97,19 @@ class CalcFrame(tk.Frame):
         if self.calc.convert_to_minute(begin) > self.calc.convert_to_minute(end):
             self.chronologic_input_error()
             return
+        try:
+            weekday = datetime.strptime(date, "%Y.%m.%d").strftime("%A")
+        except ValueError:
+            self.fake_date_error()
+            return
         self.set_output_text(str(self.calc.calc_work_flextime(begin, end)), date, datetime.strptime(date, "%Y.%m.%d").strftime("%A"))
+
+    def fake_date_error(self):
+        self.output.config(state="normal")
+        self.output.delete("1.0", tk.END)
+        self.output.config(fg="red")
+        self.output.insert("1.0","Das Datum ist unvollständig oder falsch!")
+        self.output.config(state="disabled")
 
     def set_output_text(self, flextime:str, date:str, weekday):
         self.output.config(state="normal")
@@ -287,7 +299,7 @@ class OptionFrame(tk.Frame):
         self.lunch_end_entry.grid(row=2, column=2, sticky="ew")
 
         # Button to reset options
-        self.reset_button = tk.Button(master=self, text="Reset Default All", command=None).grid(row=3, column=0, sticky="w", pady=5, columnspan=2)
+        self.reset_button = tk.Button(master=self, text="Reset Default All", command=self.reset_default_options).grid(row=3, column=0, sticky="w", pady=5, columnspan=2)
         # Button to save options
         self.save_button = tk.Button(master=self, text="Save", command=self.save_options).grid(row=3, column=2, sticky="e", pady=5)
 
@@ -315,7 +327,7 @@ class OptionFrame(tk.Frame):
             if widget.get().strip() == "":
                 self.empty_input_error(widget)
                 return
-            self.check_for_empty_input_error(widget)
+            self.round_time(widget)
         for start, end in zip(entries, entries[1:]):
             try:
                 start_time = self.calc.convert_to_minute(start.get())
@@ -329,8 +341,16 @@ class OptionFrame(tk.Frame):
                 continue
             if start_time > end_time:
                 self.chronologic_input_error(start)
-            
-    def check_for_empty_input_error(self, entry):
+                return
+        self.calc.breakfast = [entries[0].get(), entries[1].get()]
+        self.calc.lunchtime = [entries[2].get(), entries[3].get()]
+        self.calc.save_options()
+
+    def reset_default_options(self):
+        self.calc.reset_to_default_options()
+        self.reset()
+    
+    def round_time(self, entry):
         try:
             output = self.calc.round_up_to_multiple_of_five(entry.get().strip())
             entry.delete(0, tk.END)
@@ -345,6 +365,8 @@ class OptionFrame(tk.Frame):
     def empty_input_error(self, entry, text):
         entry.delete(0, tk.END)
         entry.show_placeholder(text=text)
+
+
     
 class OverviewFrame(tk.Frame):
     def __init__(self, master ,**options):

@@ -11,7 +11,7 @@ class WorkTimeCaluclator:
         self.zeitnachweis = Zeitnachweis()
         self.breakfast = self.load_options("breakfast")
         self.lunchtime = self.load_options("lunchtime")
-        self.regular_working_hours = self.calc_working_hours(REGULAR_ARRIVAL_TIME, REGULAR_LEAVE_TIME, self.calc_break_time(self.breakfast, self.lunchtime))
+        self.regular_working_hours = self.calc_working_hours(REGULAR_ARRIVAL_TIME, REGULAR_LEAVE_TIME, self.calc_break_time(REGULAR_BREAKFAST, REGULAR_LUNCHTIME))
 
     def load_options(self, pause):
         try:
@@ -32,7 +32,7 @@ class WorkTimeCaluclator:
             daten = REGULAR_LUNCHTIME
         elif pause == "all":
             daten = {
-                "breakfast": ["09:00","09:20"],
+                "breakfast": ["09:00","09:15"],
                 "lunchtime": ["12:30","13:00"]
             }
         else:
