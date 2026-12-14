@@ -79,7 +79,7 @@ class CalcFrame(tk.Frame):
         self.calc_button = tk.Button(master=self, text="Ausrechnen", command=self.calculate_working_hours).grid(row=4, column=0, sticky="w")
 
         # Button to save results
-        self.save_button = tk.Button(master=self, text="Save", command=None).grid(row=4, column=1, sticky="e")
+        self.save_button = tk.Button(master=self, text="Save", command=self.save_times).grid(row=4, column=1, sticky="e")
 
     def calculate_working_hours(self):
         begin = self.begin_entry.get().strip()
@@ -131,6 +131,17 @@ class CalcFrame(tk.Frame):
         self.output.config(fg="red")
         self.output.insert("1.0","Die Abreisezeit kann nicht vor der Ankunftszeit sein!")
         self.output.config(state="disabled")
+
+    def save_times(self):
+        data = {
+            self.date_entry.get():{
+                "arrival_time": self.begin_entry.get(),
+                "leave_time": self.end_entry.get(),
+                "breakfast": self.calc.breakfast,
+                "lunchtime": self.calc.lunchtime
+            }
+        }
+        self.calc.zeitnachweis.save_data(data)
 
     def reset(self, *args):
         pass
